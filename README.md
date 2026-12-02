@@ -63,7 +63,7 @@ stops one motor, and PX4 notices it through its own DShot driver and the ESC tel
 | | Supported | Not yet |
 | --- | --- | --- |
 | Computer | Apple silicon Mac (macOS 14 or later); Windows 11 with WSL2 (Ubuntu 24.04, x86_64) | Intel Mac, Windows without WSL2, Linux on Arm |
-| Tools | Python 3.12, CMake, a C/C++ compiler, git, curl, unzip, Ruby, a browser | |
+| Tools | Python 3.12 or later (3.14 recommended), CMake, a C/C++ compiler, git, curl, unzip, Ruby, a browser | |
 | Disk and network | About 2 GB (about 1 GB of it is the emulated SD card of each run); network for the first setup | |
 
 **Not needed:** a flight controller or drone, a GPU, administrator rights (`sudo`), or any account or licence. Every
@@ -76,11 +76,11 @@ nothing outside it. In an empty directory:
 ```bash
 git clone https://github.com/hakoniwalab/hakoniwa-business-pack.git
 cd hakoniwa-business-pack
-python3.12 tools/recipe/athrill_studio_px4.py configure
-python3.12 tools/recipe/athrill_studio_px4.py fetch
-python3.12 tools/recipe/athrill_studio_px4.py build
-python3.12 tools/recipe/athrill_studio_px4.py prepare
-python3.12 tools/recipe/athrill_studio_px4.py scenario
+python3 tools/recipe/athrill_studio_px4.py configure
+python3 tools/recipe/athrill_studio_px4.py fetch
+python3 tools/recipe/athrill_studio_px4.py build
+python3 tools/recipe/athrill_studio_px4.py prepare
+python3 tools/recipe/athrill_studio_px4.py scenario
 ```
 
 - `configure` builds the Business Pack Foundation (the Hakoniwa core) and clones the parts next to
@@ -94,7 +94,7 @@ From an empty directory this took about 6.5 minutes on an Apple M2 Pro and about
 first Foundation build. To watch the flights:
 
 ```bash
-python3.12 tools/recipe/athrill_studio_px4.py start
+python3 tools/recipe/athrill_studio_px4.py start
 ```
 
 Open `http://localhost:8765/` (on WSL2, in the Windows browser). Choose **Holybro Pixhawk 4**, turn **Real time** on
@@ -106,7 +106,7 @@ On WSL2, Studio listens on every interface so that the Windows browser can reach
 network can reach it too. Stop it with:
 
 ```bash
-python3.12 tools/recipe/athrill_studio_px4.py stop
+python3 tools/recipe/athrill_studio_px4.py stop
 ```
 
 ## Architecture
