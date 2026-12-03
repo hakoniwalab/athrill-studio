@@ -19,10 +19,11 @@ import math
 import socket
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 import aiohttp
+
+from smoke_ws import messages_until
 
 ROOT = Path(__file__).resolve().parent.parent
 ROUTE = [[6.0, 0.0], [6.0, 6.0], [0.0, 6.0], [0.0, 0.0]]
@@ -50,11 +51,7 @@ async def fly(port: int, real_time: bool, stop_at: int, motor: int, manual: bool
                 if r.status != 200:
                     return [f"run: HTTP {r.status} {await r.text()}"]
             phase, far, stopped_at, detected = "boot", 0.0, None, False
-            deadline = time.time() + 600
-            async for msg in ws:
-                if time.time() > deadline:
-                    failures.append(f"timed out in phase {phase}")
-                    break
+            async for msg in messages_until(ws, 600, failures, "timed out after 600 s"):
                 m = msg.json()
                 if m["type"] == "flight_status":
                     print("  ", m["text"])
