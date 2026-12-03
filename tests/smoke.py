@@ -14,10 +14,11 @@ import asyncio
 import socket
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 import aiohttp
+
+from smoke_ws import messages_until
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -53,8 +54,7 @@ async def check(port: int, board: str, firmware: str, expected: str) -> list[str
                 if r.status != 200:
                     failures.append(f"run: HTTP {r.status} {await r.text()}")
                     return failures
-            deadline = time.time() + 300
-            async for msg in ws:
+            async for msg in messages_until(ws, 300, failures, "no exit within 300 s"):
                 m = msg.json()
                 if m["type"] == "console":
                     console += m["data"]
@@ -62,9 +62,6 @@ async def check(port: int, board: str, firmware: str, expected: str) -> list[str
                     modelled.add(m["path"])
                 elif m["type"] == "state" and m["state"] == "exited":
                     exited = m
-                    break
-                if time.time() > deadline:
-                    failures.append("no exit within 300 s")
                     break
         print(f"console: {len(console)} characters; models: {len(modelled)}; exit: {exited}")
         if expected not in console:
