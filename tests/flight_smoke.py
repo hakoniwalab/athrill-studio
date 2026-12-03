@@ -18,10 +18,11 @@ import asyncio
 import socket
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 import aiohttp
+
+from smoke_ws import messages_until
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET, BAND = 2.5, 0.3
@@ -48,11 +49,7 @@ async def fly(port: int, firmware: str) -> list[str]:
                 if r.status != 200:
                     return [f"run: HTTP {r.status} {await r.text()}"]
             phase, t_takeoff, hold, rtf = "boot", None, [], None
-            deadline = time.time() + 600
-            async for msg in ws:
-                if time.time() > deadline:
-                    failures.append(f"timed out in phase {phase}")
-                    break
+            async for msg in messages_until(ws, 600, failures, "timed out after 600 s"):
                 m = msg.json()
                 if m["type"] == "progress" and m["wall_usec"] > 0:
                     rtf = m["virtual_usec"] / m["wall_usec"]
@@ -83,6 +80,8 @@ async def fly(port: int, firmware: str) -> list[str]:
                     phase = "done"
                     break
             await http.post(f"{base}/api/stop")
+    if phase != "done":
+        failures.append(f"ended in phase {phase}")
     if rtf is not None:
         print(f"RTF over the run {rtf:.2f}")
     return failures
